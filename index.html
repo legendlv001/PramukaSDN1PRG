@@ -2927,16 +2927,25 @@
 
             activeSiswa.forEach(s => {
                 let skor = calculateAkhirSkor(s);
+                let predikat = getPredikat(skor);
+                // Perbarui juga hasilSheetList di memori agar tampilan langsung berubah tanpa refresh
+                const idx = hasilSheetList.findIndex(h => h.nama.toLowerCase() === s.nama.toLowerCase());
+                if (idx >= 0) {
+                    hasilSheetList[idx].skor = skor;
+                    hasilSheetList[idx].predikat = predikat;
+                } else {
+                    hasilSheetList.push({ id: s.id, nama: s.nama, kelas: s.kelas, regu: s.regu, skor: skor, predikat: predikat });
+                }
                 payloads.push({
                     sheet: 'Hasil',
-                    values: [s.nama, s.kelas, s.regu, skor]
+                    values: [s.nama, s.kelas, s.regu, skor, predikat]
                 });
             });
 
             renderHasil();
 
             if(appsScriptUrl && payloads.length > 0) {
-                await sendDataToAppsScript(payloads, 'Hasil akhir berhasil disinkronkan ke server!');
+                await sendDataToAppsScript(payloads, 'Hasil akhir & predikat berhasil disinkronkan ke server!');
             }
         }
 
